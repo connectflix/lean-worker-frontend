@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { OrganizationConversationsTab } from "@/app/admin/organizations/components/organization-conversations-tab";
@@ -111,4 +111,68 @@ describe("OrganizationConversationsTab B2B hierarchy", () => {
       within(activity).queryByText("Add external conversation"),
     ).not.toBeInTheDocument();
   });
+
+  it("does not restrict secret-code characters at the HTML input level", () => {
+    renderConversations();
+
+    const input = screen.getByPlaceholderText("Example: ABC123_XYZ");
+
+    expect(input).not.toHaveAttribute("pattern");
+    expect(input).toHaveAttribute("maxlength", "100");
+  });
+
+  it("accepts special characters in the optional secret code", async () => {
+    const onCreateExternalConversation = vi.fn().mockResolvedValue(undefined);
+
+    render(
+      <OrganizationConversationsTab
+        selectedWorkerId={7}
+        selectedWorkerSummary={selectedWorkerSummary}
+        conversations={conversations}
+        loading={false}
+        saving={false}
+        editingExternalConversation={null}
+        onLoadConversations={vi.fn()}
+        onCreateExternalConversation={onCreateExternalConversation}
+        onUpdateExternalConversation={vi.fn().mockResolvedValue(undefined)}
+        onDeleteExternalConversation={vi.fn().mockResolvedValue(undefined)}
+        onEditExternalConversation={vi.fn()}
+        onCancelEditExternalConversation={vi.fn()}
+      />,
+    );
+
+    fireEvent.change(
+      screen.getByPlaceholderText("Example: Initial discovery call"),
+      {
+        target: { value: "Conversation test" },
+      },
+    );
+
+    fireEvent.change(
+      screen.getByPlaceholderText("Example: ABC123_XYZ"),
+      {
+        target: { value: "Réunion #42 / Client A" },
+      },
+    );
+
+    fireEvent.change(
+      screen.getByPlaceholderText("/uploads/conversation..."),
+      {
+        target: { value: "/uploads/conversation.mp4" },
+      },
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Add conversation" }),
+    );
+
+    await waitFor(() => {
+      expect(onCreateExternalConversation).toHaveBeenCalledWith(
+        expect.objectContaining({
+          secret_code: "Réunion #42 / Client A",
+        }),
+      );
+    });
+  });
+
 });

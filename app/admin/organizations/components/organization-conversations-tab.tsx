@@ -222,10 +222,6 @@ function validateExternalConversationForm(
     return validation.titleRequired;
   }
 
-  if (secretCode && !/^[A-Za-z0-9_-]+$/.test(secretCode)) {
-    return validation.secretCodeCharacters;
-  }
-
   if (secretCode.length > 100) {
     return validation.secretCodeTooLong;
   }
@@ -1023,7 +1019,6 @@ export function OrganizationConversationsTab({
                 maxLength={100}
                 autoComplete="off"
                 spellCheck={false}
-                pattern="[A-Za-z0-9_-]+"
                 title={copy.form.secretCodeTitle}
               />
               <span className="muted" style={{ fontSize: 12 }}>

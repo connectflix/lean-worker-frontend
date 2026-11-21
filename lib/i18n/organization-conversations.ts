@@ -3,7 +3,6 @@ import type { SupportedUiLanguage } from "@/lib/user-locales";
 type ConversationValidationCopy = {
   saveFallback: string;
   titleRequired: string;
-  secretCodeCharacters: string;
   secretCodeTooLong: string;
   filePathVideoRequired: string;
   filePathAudioRequired: string;
@@ -202,9 +201,9 @@ const COPY: Record<SupportedUiLanguage, OrganizationConversationsCopy> = {
       },
       secretCode: "Secret code",
       secretCodePlaceholder: "Example: ABC123_XYZ",
-      secretCodeTitle: "Letters, numbers, hyphens and underscores only",
+      secretCodeTitle: "Optional secret code, maximum 100 characters",
       secretCodeHelp:
-        "Optional. Letters, numbers, hyphens and underscores only. Maximum 100 characters.",
+        "Optional. Any characters are allowed. Maximum 100 characters.",
       conversationDate: "Conversation date",
       conversationDateHelp:
         "Stored without timezone conversion to preserve the exact local date and time.",
@@ -227,8 +226,6 @@ const COPY: Record<SupportedUiLanguage, OrganizationConversationsCopy> = {
       saveFallback: "Unable to save the external conversation.",
       titleRequired:
         "Title is required before saving the external conversation.",
-      secretCodeCharacters:
-        "Secret code can contain only letters, numbers, hyphens and underscores.",
       secretCodeTooLong: "Secret code cannot exceed 100 characters.",
       filePathVideoRequired:
         "File path is required when Source type is Video. Add the stored video file path, or change Source type if this is only a web link.",
@@ -330,9 +327,9 @@ const COPY: Record<SupportedUiLanguage, OrganizationConversationsCopy> = {
       secretCode: "Code secret",
       secretCodePlaceholder: "Exemple : ABC123_XYZ",
       secretCodeTitle:
-        "Lettres, chiffres, tirets et traits de soulignement uniquement",
+        "Code secret facultatif, maximum 100 caractères",
       secretCodeHelp:
-        "Facultatif. Lettres, chiffres, tirets et traits de soulignement uniquement. Maximum 100 caractères.",
+        "Facultatif. Tous les caractères sont autorisés. Maximum 100 caractères.",
       conversationDate: "Date de la conversation",
       conversationDateHelp:
         "Enregistrée sans conversion de fuseau horaire afin de préserver exactement la date et l’heure locales.",
@@ -358,8 +355,6 @@ const COPY: Record<SupportedUiLanguage, OrganizationConversationsCopy> = {
         "Impossible d’enregistrer la conversation externe.",
       titleRequired:
         "Le titre est obligatoire avant d’enregistrer la conversation externe.",
-      secretCodeCharacters:
-        "Le code secret ne peut contenir que des lettres, des chiffres, des tirets et des traits de soulignement.",
       secretCodeTooLong:
         "Le code secret ne peut pas dépasser 100 caractères.",
       filePathVideoRequired:
