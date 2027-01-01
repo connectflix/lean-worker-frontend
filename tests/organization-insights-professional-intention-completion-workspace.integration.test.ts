@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { getOrganizationInsightsCopy } from "../lib/i18n/organization-insights";
 
 const SOURCE_PATH = path.resolve(
   process.cwd(),
@@ -9,6 +10,15 @@ const SOURCE_PATH = path.resolve(
 );
 
 const source = fs.readFileSync(SOURCE_PATH, "utf8");
+const WORKSPACE_HEADING = "{copy.intention.title}";
+
+function getWorkspaceSection(): string {
+  const start = source.indexOf(WORKSPACE_HEADING);
+  expect(start).toBeGreaterThan(-1);
+  const end = source.indexOf("</AdminPage>", start);
+  expect(end).toBeGreaterThan(start);
+  return source.slice(start, end);
+}
 
 function compact(value: string): string {
   return value.replace(/\s+/g, " ");
@@ -105,7 +115,8 @@ describe(
     });
 
     it("renders the clarification workspace directly in Worker Insights", () => {
-      expect(source).toContain(
+      expect(source).toContain(WORKSPACE_HEADING);
+      expect(getOrganizationInsightsCopy("en").intention.title).toBe(
         "Professional Intention Completion Workspace",
       );
 
@@ -169,16 +180,7 @@ describe(
     });
 
     it("keeps the Worker Insights workspace bounded from unrelated mutations", () => {
-      const workspaceStart = source.indexOf(
-        "Professional Intention Completion Workspace",
-      );
-
-      expect(workspaceStart).toBeGreaterThan(-1);
-
-      const workspaceSection = source.slice(
-        workspaceStart,
-        Math.min(source.length, workspaceStart + 16000),
-      );
+      const workspaceSection = getWorkspaceSection();
 
       for (const forbidden of [
         "save clarification",
@@ -198,16 +200,7 @@ describe(
     });
 
     it("does not expose internal lineage or transcript identifiers in the workspace", () => {
-      const workspaceStart = source.indexOf(
-        "Professional Intention Completion Workspace",
-      );
-
-      expect(workspaceStart).toBeGreaterThan(-1);
-
-      const workspaceSection = source.slice(
-        workspaceStart,
-        Math.min(source.length, workspaceStart + 16000),
-      );
+      const workspaceSection = getWorkspaceSection();
 
       for (const forbidden of [
         "intention_id",

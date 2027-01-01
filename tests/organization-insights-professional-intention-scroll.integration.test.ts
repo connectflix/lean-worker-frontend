@@ -10,12 +10,14 @@ const sourcePath = resolve(
 
 function getWorkspaceSource(): string {
   const source = readFileSync(sourcePath, "utf8");
-  const marker = "Professional Intention Completion Workspace";
+  const marker = "{copy.intention.title}";
   const start = source.indexOf(marker);
 
   expect(start).toBeGreaterThanOrEqual(0);
 
-  return source.slice(start);
+  const end = source.indexOf("</AdminPage>", start);
+  expect(end).toBeGreaterThan(start);
+  return source.slice(start, end);
 }
 
 describe("Organization Worker Insights Professional Intention workspace scroll", () => {
@@ -30,7 +32,7 @@ describe("Organization Worker Insights Professional Intention workspace scroll",
     const workspace = getWorkspaceSource();
 
     const headingIndex = workspace.indexOf(
-      "Professional Intention Completion Workspace",
+      "{copy.intention.title}",
     );
     const scrollIndex = workspace.indexOf('className="stack scroll-panel"');
 

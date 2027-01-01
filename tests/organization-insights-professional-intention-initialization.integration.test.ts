@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { getOrganizationInsightsCopy } from "../lib/i18n/organization-insights";
 
 const SOURCE_PATH = path.resolve(
   process.cwd(),
@@ -95,8 +96,11 @@ describe(
 
       expect(body).toContain("catch");
       expect(body).toContain(
-        'setProfessionalIntentionInitializationError( "Professional Intention initialization failed. Please try again." )',
+        "setProfessionalIntentionInitializationError( copy.errors.intentionInitializationFailed )",
       );
+      expect(
+        getOrganizationInsightsCopy("en").errors.intentionInitializationFailed,
+      ).toBe("Professional Intention initialization failed. Please try again.");
       expect(source).toContain(
         "{professionalIntentionInitializationError ? (",
       );
@@ -111,15 +115,23 @@ describe(
       );
 
       const initializationSignalIndex = source.indexOf(
-        "professionalIntentionCompletionWorkspace?.initialization_available",
+        "{professionalIntentionCompletionWorkspace?.initialization_available ? (",
       );
       const buttonIndex = source.indexOf(
-        "Initialize Professional Intention",
+        "copy.intention.initializeAction",
+        initializationSignalIndex,
+      );
+      const guardEndIndex = source.indexOf(
+        ") : null}",
         initializationSignalIndex,
       );
 
       expect(initializationSignalIndex).toBeGreaterThan(-1);
       expect(buttonIndex).toBeGreaterThan(initializationSignalIndex);
+      expect(guardEndIndex).toBeGreaterThan(buttonIndex);
+      expect(getOrganizationInsightsCopy("en").intention.initializeAction).toBe(
+        "Initialize Professional Intention",
+      );
     });
 
     it("disables the initialization button while initialization is running", () => {
